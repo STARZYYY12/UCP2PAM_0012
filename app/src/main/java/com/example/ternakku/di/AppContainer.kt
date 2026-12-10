@@ -13,4 +13,17 @@ class AppContainer(context: Context) {
     private val appContext = context.applicationContext
 
     val authDataStore: AuthDataStore = AuthDataStore(appContext)
-    private v
+    private val retrofitClient = RetrofitClient(authDataStore)
+
+    val authRepository: AuthRepository = AuthRepositoryImpl(
+        api = retrofitClient.authApi,
+        authDataStore = authDataStore
+    )
+
+    val sessionManager: SessionManager = SessionManager(authRepository)
+
+    val hewanRepository: HewanRepository = HewanRepositoryImpl(
+        api = retrofitClient.hewanApi,
+        sessionManager = sessionManager
+    )
+}
