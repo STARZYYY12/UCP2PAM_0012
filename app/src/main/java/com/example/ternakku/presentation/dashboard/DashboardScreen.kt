@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ternakku.di.LocalAppContainer
@@ -51,7 +53,11 @@ fun DashboardScreen(
     )
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val errorMessage = state.errorMessage
+        val errorMessage = state.errorMessage
+
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+            viewModel.load()
+        }
 
     Scaffold(
         topBar = {

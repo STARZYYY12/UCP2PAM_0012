@@ -134,13 +134,27 @@ class KatalogFormViewModel(
 
         _uiState.update { it.copy(isSaving = true, errorMessage = null) }
         viewModelScope.launch {
-            try {
-                if (editId == null) {
-                    hewanRepository.create(request)
-                } else {
-                    hewanRepository.update(editId, request)
-                }
-                _uiState.update { it.copy(isSaving = false, isSuccess = true) }
+                    try {
+                        val duplicate = hewanRepository.getAll().find { hewan ->
+                                            hewan.id != editId &&
+                                            hewan.nama.trim().equals(request.nama, ignoreCase = true)
+                                        }
+                                        if (duplicate != null) {
+                                            _uiState.update {
+                                                it.copy(
+                                                    isSaving = false,
+                                                    errorMessage = "Nama hewan sudah ada. Gunakan nama yang lain."
+                                                )
+                                            }
+                                            return@launch
+                                        }
+
+                        if (editId == null) {
+                            hewanRepository.create(request)
+                        } else {
+                            hewanRepository.update(editId, request)
+                        }
+                        _uiState.update { it.copy(isSaving = false, isSuccess = true) }
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(isSaving = false, errorMessage = e.toUserMessage())

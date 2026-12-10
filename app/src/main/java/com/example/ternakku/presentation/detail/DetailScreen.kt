@@ -37,6 +37,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ternakku.di.LocalAppContainer
@@ -63,10 +65,14 @@ fun DetailScreen(
     )
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val hewan = state.hewan
-    val errorMessage = state.errorMessage
-    val isDeleting = state.isDeleting
-    var showDeleteDialog by remember { mutableStateOf(false) }
+        val hewan = state.hewan
+        val errorMessage = state.errorMessage
+        val isDeleting = state.isDeleting
+        var showDeleteDialog by remember { mutableStateOf(false) }
+
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+            viewModel.load()
+        }
 
     LaunchedEffect(state.deleteSuccess) {
         if (state.deleteSuccess) onDeleted()
