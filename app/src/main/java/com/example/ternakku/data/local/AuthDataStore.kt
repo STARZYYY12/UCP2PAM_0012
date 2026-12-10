@@ -32,18 +32,6 @@ class AuthDataStore(context: Context) {
         )
     }
 
-    suspend fun saveSession(session: UserSession) {
-        preferences.edit { prefs ->
-            prefs[tokenKey] = session.token
-            prefs[userIdKey] = session.id
-            prefs[usernameKey] = session.username
-            if (session.email != null) {
-                prefs[emailKey] = session.email
-            } else {
-                prefs.remove(emailKey)
-            }
-        }
-    }
 
     suspend fun clear() {
         preferences.edit { it.clear() }
